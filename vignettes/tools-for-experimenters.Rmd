@@ -26,12 +26,10 @@ them using a small simulated example.
 We first generate a basket-trial dataset with `simulate_data()`. By default it
 creates `K = 9` baskets with `n = 30` patients each, a single covariate, and
 lets us flag some baskets as "resistant" (their location is shifted away from
-the healthy population) — exactly the situation the EXNEX model is designed to
-handle.
+the healthy population), which is the setting EXNEX is built for.
 
 ```{r}
 library(exnexSurv)
-library(survival)
 
 set.seed(42)
 d <- simulate_data(
@@ -62,12 +60,14 @@ real work use more iterations and multiple chains.
 fit <- pooling_surv(
   Surv(time, event) ~ group + x1,
   data = d,
-  iter = 2000,
-  warmup = 1000,
+  iter = 1500,
+  warmup = 750,
   chains = 2,
-  seed = 7
+  keep_latent = TRUE,
+  seed = 7,
+  verbose = FALSE
 )
-print(fit, show_trace = FALSE)
+print(fit)
 ```
 
 ## Survival curves
@@ -87,11 +87,12 @@ head(curves)
 plot(curves)
 ```
 
-By default a single curve is produced with covariates fixed at zero. Passing
-`newdata` evaluates one row per subject with its own covariate values and group:
+By default (`newdata = NULL`), `survival_curves()` returns all `K` baskets
+evaluated at zero covariates. Passing `newdata` with a `group` column evaluates
+each row at its own group and covariate values:
 
 ```{r}
-nd <- data.frame(group = d$group[1:3], x1 = c(0, 0.2, -0.1))
+nd <- data.frame(group = d$group[c(1, 21, 41)], x1 = c(0, 0.2, -0.1))
 curves_nd <- survival_curves(fit, newdata = nd)
 table(curves_nd$group)
 ```
@@ -108,8 +109,8 @@ median_survival(fit)
 
 ## Restricted mean survival time (RMST)
 
-`rmst()` computes $\mathrm{RMST}(t_{max}) = \int_0^{t_{max}} S(t)\,dt$ for each
-posterior draw and summarises the distribution:
+`rmst()` computes $\mathrm{RMST}(t_{\max}) = \int_0^{t_{\max}} S(t)\,dt$ in
+closed form for every posterior draw and summarizes the distribution:
 
 ```{r}
 rmst(fit, tmax = 10)
@@ -118,23 +119,22 @@ rmst(fit, tmax = 10)
 ## Model comparison with WAIC
 
 `compute_waic()` evaluates the pointwise log-likelihood of the observed data
-(here the censoring contribution is handled explicitly), giving WAIC, its
-standard error, the log pointwise predictive density (`lpd`) and the penalty
-`p_waic`:
+(accounting for censoring), returning WAIC, `se_waic`, `se_elpd_waic`, the log
+pointwise predictive density (`lpd`), and the effective parameter count `p_waic`:
 
 ```{r}
 w <- compute_waic(fit)
-str(w[c("waic", "se_elpd_waic", "lpd", "p_waic", "elpd_waic")])
+str(w[c("waic", "se_waic", "se_elpd_waic", "lpd", "p_waic", "elpd_waic")])
 ```
 
-`compare_waic()` contrasts several fits (e.g. a full model vs. a group-only
-model) and returns them ordered by ascending WAIC:
+`compare_waic()` checks that all models share the same data and returns them
+sorted by ascending WAIC, with `elpd_diff` and `se_diff` relative to the top model:
 
 ```{r}
 fit_group <- pooling_surv(
   Surv(time, event) ~ group,
   data = d,
-  iter = 2000, warmup = 1000, chains = 2, seed = 7
+  iter = 1500, warmup = 750, chains = 2, seed = 7, verbose = FALSE
 )
 
 compare_waic(without_covariate = fit_group, with_covariate = fit)
@@ -146,9 +146,12 @@ compare_waic(without_covariate = fit_group, with_covariate = fit)
 draw-by-draw for one of three summaries: median survival, survival probability
 at a fixed time, or RMST.
 
+`probability_superiority()` accepts either integer positions or basket labels
+(character strings match `fit$data$group_levels`; integers pick by position):
+
 ```{r}
-# Median survival
-probability_superiority(fit, a = 1, b = 3, function_of = "median")
+# Median survival (character labels or integer positions)
+probability_superiority(fit, a = "1", b = "3", function_of = "median")
 
 # Survival probability at t = 3
 probability_superiority(fit, a = 1, b = 2, function_of = "survival", times = 3)
@@ -159,5 +162,26 @@ probability_superiority(fit, a = 1, b = 2, function_of = "rmst", tmax = 10)
 
 In this example baskets 1 and 3 are both healthy (only 2 and 8 are resistant),
 so `probability_superiority()` comparing them has no reason to prefer one over
-the other and returns a probability close to 0.5. The exact numbers will vary
-with the simulated data and the MCMC run.
+the other and returns a probability close to 0.5.
+
+## Rank and exchangeability probabilities
+
+`rank_probabilities()` computes the posterior distribution of each basket's rank,
+and `exchangeability_probabilities()` reports $\Pr(Z_j = 1 \mid \text{data})$
+when `keep_latent = TRUE`:
+
+```{r}
+head(rank_probabilities(fit), 9)
+exchangeability_probabilities(fit)
+```
+
+## Model checking and shrinkage visuals
+
+`posterior_predictive_check()` simulates replicated Kaplan-Meier bands using each
+patient's observed covariates and censoring pattern, and `shrinkage_plot()`
+contrasts posterior estimates of $\theta_j$ against unpooled Kaplan-Meier medians:
+
+```{r fig.show = "hold"}
+posterior_predictive_check(fit, n_replicates = 50, seed = 1)
+shrinkage_plot(fit)
+```

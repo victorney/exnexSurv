@@ -16,35 +16,30 @@ probability_superiority(
 )
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{a}{An integer index (or group label) of the first group.}
+\item{a}{Group label (character/factor) or integer position in
+\code{fit$data$group_levels}.}
 
-\item{b}{An integer index (or group label) of the second group.}
+\item{b}{Second group label or integer position.}
 
-\item{function_of}{Character; one of `"median"`, `"survival"` (alias
-`"S_t"`), or `"rmst"`. Selects which summary is compared.}
+\item{function_of}{Summary to compare: \code{"median"}, \code{"survival"}
+(alias \code{"S_t"}), or \code{"rmst"}.}
 
-\item{newdata}{Optional data frame with one row per group, used to fix
-covariates. If `NULL`, covariates are set to zero.}
+\item{newdata}{Optional two-row data frame (row 1 for \code{a}, row 2 for
+\code{b}). If \code{NULL}, covariates are set to zero.}
 
-\item{times}{A scalar time at which to evaluate the survival function when
-`function_of = "survival"`.}
+\item{times}{Positive scalar time when \code{function_of = "survival"}.}
 
-\item{tmax}{A positive horizon when `function_of = "rmst"`.}
+\item{tmax}{Positive horizon when \code{function_of = "rmst"}.}
 
 \item{...}{Unused.}
 }
 \value{
-A named list with elements `prob` (posterior probability that the
-  summary of group `a` exceeds that of group `b`), `summary` (which summary
-  was used), and `groups` (the two groups compared).
+A named list with \code{prob}, \code{summary}, and \code{groups}
+  (named character vector \code{c(a = ..., b = ...)}).
 }
 \description{
-Estimates the posterior probability that a certain scalar summary of the
-survival distribution for group `a` is greater than the same summary for
-group `b`. Supported summaries are the median survival time, the survival
-probability at a fixed time `S(t_0)`, and the restricted mean survival time
-(RMST). The function works draw-by-draw on the posterior, so the probability
-is computed on the joint posterior of the two groups.
+Estimates the posterior probability that a survival summary for group
+\code{a} exceeds the same summary for group \code{b}.
 }

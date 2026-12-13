@@ -18,46 +18,42 @@ simulate_data(
 )
 }
 \arguments{
-\item{n}{Number of patients per basket. A scalar is replicated across all
-`K` baskets; a numeric vector of length `K` assigns a size to each basket
-individually.}
+\item{n}{Patients per basket: a scalar (replicated across \code{K} baskets) or
+an integer vector of length \code{K}.}
 
-\item{K}{Number of baskets (default `9`).}
+\item{K}{Number of baskets (default \code{9}).}
 
-\item{beta}{Numeric vector of regression coefficients for the covariates.
-Length determines the number of covariates.}
+\item{beta}{Numeric vector of covariate effects.}
 
-\item{sigma}{Residual standard deviation (default `1.2`).}
+\item{sigma}{Residual standard deviation (default \code{1.2}).}
 
-\item{outlier_baskets}{Optional integer vector of basket indices (1 to K)
-whose true location is shifted away from the healthy population. These are
-the baskets the EXNEX model is designed to detect.}
+\item{outlier_baskets}{Optional integer vector of basket indices shifted by
+\code{resist_delta} (used when \code{theta} is a scalar).}
 
-\item{resist_delta}{Additive shift applied to the `theta` of outlier
-baskets (default `-0.8`).}
+\item{resist_delta}{Additive shift applied to \code{outlier_baskets}
+(default \code{-0.8}).}
 
-\item{censoring_rate}{Approximate proportion of censoring after
-`censor_upper`; if `NULL`, no censoring is applied.}
+\item{censoring_rate}{Target censoring proportion in \code{[0, 0.99]} achieved
+by solving for the uniform censoring upper bound. If \code{NULL} or
+\code{0} (and \code{censor_upper = NULL}), no censoring is applied.}
 
-\item{censor_upper}{Upper bound of the censoring-time uniform distribution.}
+\item{censor_upper}{Optional upper bound for \code{Uniform(0, censor_upper)}
+censoring. Overrides \code{censoring_rate} if both are given.}
 
-\item{theta}{Baseline location for the healthy (non-outlier) baskets; a
-scalar used as the centre around which the healthy basket locations vary.}
+\item{theta}{Scalar baseline location for healthy baskets, or a numeric
+vector of length \code{K} giving exact basket locations.}
 
-\item{seed}{Optional seed for reproducibility.}
+\item{seed}{Optional integer seed (does not alter the caller's RNG state).}
 }
 \value{
-A `data.frame` with columns `time`, `event`, `group` (a factor), and
-  one covariate column (`x1`, ...) per entry in `beta`. True parameter values
-  are stored as attributes `true_theta`, `true_beta`, and `true_sigma`.
+A \code{data.frame} with columns \code{time}, \code{event},
+  \code{group} (a factor), and \code{x1}, ... per entry in \code{beta}, with
+  attributes \code{true_theta}, \code{true_beta}, \code{true_sigma}, and
+  \code{censor_upper}.
 }
 \description{
-Generates a synthetic dataset from the log-normal AFT model used by
-`exnexSurv`:
-\deqn{\log T_i = \theta_{g[i]} + X_i^\top\beta + \varepsilon,\qquad
-  \varepsilon\sim\mathcal N(0,\sigma^2).}
-Healthy baskets draw their location from a common baseline plus random noise;
-"outlier" baskets (specified via `outlier_baskets`) have their location
-shifted by `resist_delta`. The function is useful for simulation studies and
-teaching examples.
+Generates synthetic data from the log-normal AFT model used by
+\code{exnexSurv}:
+\deqn{\log T_i = \theta_{g[i]} + X_i^\top\beta + \varepsilon_i,\qquad
+  \varepsilon_i\sim\mathcal N(0,\sigma^2).}
 }

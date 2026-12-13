@@ -32,7 +32,6 @@ The package now supports multiple chains, including R-level parallel execution, 
 
 ```{r}
 library(exnexSurv)
-library(survival)
 library(ggplot2)
 library(bayesplot)
 
@@ -93,10 +92,20 @@ fit <- pooling_surv(
   seed = 6841
 )
 
-print(fit, show_trace = FALSE)
+print(fit)
 ```
 
 This fit stores all post-warmup draws in one table. With `chains = 2`, each chain contributes the same number of post-warmup iterations, so chain-aware diagnostics can reconstruct the original chain layout from the total row count.
+
+## Built-in convergence diagnostics
+
+`convergence_diagnostics()` calls `posterior` to report split rank-normalized R-hat, bulk ESS, and tail ESS for every parameter (and `summary(fit)` includes these columns automatically):
+
+```{r}
+convergence_diagnostics(fit)
+```
+
+As a rule of thumb, R-hat values below `1.01` and ESS values well above `100` indicate that the chains mixed cleanly and Monte Carlo error is small.
 
 ## Traceplots
 

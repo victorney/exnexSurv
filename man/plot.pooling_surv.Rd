@@ -2,22 +2,22 @@
 % Please edit documentation in R/pooling_surv_methods.R
 \name{plot.pooling_surv}
 \alias{plot.pooling_surv}
-\title{Plot parameter traces from an pooling_surv fit}
+\title{Plot parameter traces from a pooling_surv fit}
 \usage{
 \method{plot}{pooling_surv}(x, parameters = NULL, ask = interactive(), ...)
 }
 \arguments{
-\item{x}{A fitted `pooling_surv` object.}
+\item{x}{A fitted \code{pooling_surv} object.}
 
 \item{parameters}{Optional character vector of parameter names to plot.}
 
-\item{ask}{Should R pause between plots? Defaults to `interactive()`.}
+\item{ask}{Should R pause between plots? Defaults to \code{interactive()}.}
 
 \item{...}{Unused.}
 }
 \value{
-Invisibly returns `x`.
+Invisibly returns \code{x}.
 }
 \description{
-Generates one bayesplot traceplot per parameter.
+Generates one \code{bayesplot} traceplot per parameter.
 }

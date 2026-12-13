@@ -2,43 +2,23 @@
 % Please edit documentation in R/waic.R
 \name{compute_waic}
 \alias{compute_waic}
-\title{Pointwise log-likelihood and WAIC from an pooling_surv fit}
+\title{Pointwise log-likelihood and WAIC from a pooling_surv fit}
 \usage{
 compute_waic(fit, ...)
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
 \item{...}{Unused.}
 }
 \value{
-A named list with elements `waic`, `se_elpd_waic`, `lpd`, `p_waic`,
-  `elpd_waic`, and `pointwise` (an `n` by 3 matrix with columns `lpd`,
-  `p_waic`, `waic`).
+A named list with elements \code{waic}, \code{se_waic},
+  \code{se_elpd_waic}, \code{lpd}, \code{p_waic}, \code{elpd_waic}, and
+  \code{pointwise} (an \code{n} by 4 matrix with columns \code{lpd},
+  \code{p_waic}, \code{elpd_waic}, \code{waic}).
 }
 \description{
 Computes the Watanabe-Akaike Information Criterion (WAIC) for a fitted
-`pooling_surv` model. WAIC is a fully Bayesian information criterion that uses
-the posterior draws of the log-likelihood and adds a penalty for effective
-number of parameters \eqn{p_{waic}}.
-}
-\details{
-For each observation \eqn{i}, with posterior draws indexed by
-\eqn{s=1,\ldots,S}, we compute the pointwise log-likelihood
-\eqn{\log p(y_i \mid \theta^{(s)})}, where the log-normal AFT model gives
-for an observed event (\eqn{\delta_i=1})
-\deqn{\log p(y_i \mid \theta^{(s)}) =
-  \log\phi\!\left(\frac{\log t_i-\eta_i^{(s)}}{\sigma^{(s)}}\right)
-  - \log(\sigma^{(s)} t_i),}
-and for a censored observation (\eqn{\delta_i=0})
-\deqn{\log p(y_i \mid \theta^{(s)}) =
-  \log\!\left[1-\Phi\!\left(\frac{\log t_i-\eta_i^{(s)}}{\sigma^{(s)}}\right)\right],}
-where \eqn{\eta_i^{(s)}} is the linear predictor built from the draws.
-
-WAIC is then
-\deqn{lpd = \sum_i \log\!\left(\frac{1}{S}\sum_s \exp\log p(y_i\mid\theta^{(s)})\right),}
-\deqn{p_{waic} = \sum_i \mathrm{var}_s\big(\log p(y_i\mid\theta^{(s)})\big),}
-\deqn{\mathrm{WAIC} = -2(lpd - p_{waic}).}
-Rows with extreme leverage (`p_waic` above a large threshold) may flag issues;
-the function returns a `pointwise` matrix so users can investigate.
+\code{pooling_surv} model from posterior draws of the pointwise
+log-likelihood \eqn{\log p(y_i \mid \theta^{(s)})}.
 }

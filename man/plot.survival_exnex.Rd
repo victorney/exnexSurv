@@ -2,20 +2,20 @@
 % Please edit documentation in R/survival.R
 \name{plot.survival_exnex}
 \alias{plot.survival_exnex}
-\title{Plot survival curves from an pooling_surv fit}
+\title{Plot survival curves from a pooling_surv fit}
 \usage{
 \method{plot}{survival_exnex}(x, ...)
 }
 \arguments{
-\item{x}{An object of class `survival_exnex` returned by
-[survival_curves()].}
+\item{x}{An object of class \code{survival_exnex} returned by
+\code{\link{survival_curves}()}.}
 
 \item{...}{Unused.}
 }
 \value{
-Invisibly returns `x`.
+Invisibly returns \code{x}.
 }
 \description{
-Draws the posterior median and credible band of the survival function for
-each group. Requires `ggplot2`.
+Draws posterior median survival curves with credible bands. Requires
+\code{ggplot2}.
 }

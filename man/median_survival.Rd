@@ -7,21 +7,20 @@
 median_survival(fit, newdata = NULL, level = 0.95, ...)
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{newdata}{Optional data frame (one row gives one median).}
+\item{newdata}{Optional data frame with covariates and group column.}
 
-\item{level}{Credible-interval level (default `0.95`).}
+\item{level}{Credible-interval level (default \code{0.95}).}
 
 \item{...}{Unused.}
 }
 \value{
-A `data.frame` with columns `group`, `median`, `lower`, `upper`.
+A \code{data.frame} with columns \code{group}, \code{median},
+  \code{lower}, and \code{upper}.
 }
 \description{
-For the log-normal AFT model the median survival time for a linear
-predictor \eqn{\eta} is \eqn{t_{med} = \exp(\eta)}, since \eqn{S(t)=0.5}
-when \eqn{\log t = \eta}. Posterior draws of \eqn{\theta} and \eqn{\beta}
-therefore induce a posterior distribution of \eqn{t_{med}} whose quantiles
-are reported.
+For the log-normal AFT model, median survival is \eqn{t_{\mathrm{med}} =
+\exp(\eta)}. Summarizes posterior draws of \eqn{\exp(\eta)} per row of
+\code{newdata} (or per basket at zero covariates when \code{newdata = NULL}).
 }

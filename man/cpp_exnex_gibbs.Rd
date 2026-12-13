@@ -17,64 +17,52 @@ cpp_exnex_gibbs(
   thin,
   chains,
   chain_label,
-  progress_hook = NULL
+  progress_hook = NULL,
+  keep_latent = FALSE
 )
 }
 \arguments{
-\item{time}{Vector of observed follow-up times (n-vector, all > 0)}
+\item{time}{Positive finite follow-up times (length n).}
 
-\item{event}{Vector of event indicators (n-vector, 0 or 1)}
+\item{event}{Event indicators (0 or 1, length n).}
 
-\item{group}{Vector of group assignments (n-vector, integers 1 to K)}
+\item{group}{Integer group ids from 1 to K (length n).}
 
-\item{X}{Matrix of covariates (n x P). Can be empty (n x 0) if no covariates.}
+\item{X}{Covariate matrix (n x P); can have 0 columns.}
 
 \item{priors}{Optional named list of prior hyperparameters. Supported
-fields: \code{a_sigma}, \code{b_sigma}, \code{a_tau}, \code{b_tau}
-(inverse-Gamma shape and scale), \code{p_mix} (EXNEX mixture weight),
-\code{m_mu}, \code{v_mu} (exchangeable mean prior), \code{m_nex},
-\code{v_nex} (nonexchangeable component), \code{v_beta} (variance of the
-regression-coefficient prior). \code{p_mix}, \code{m_nex}, and
-\code{v_nex} each accept either a scalar, replicated across baskets, or a
-numeric vector of length K with one value per basket, matching the
-basket-specific notation \eqn{p_{\mathrm{exch},j}}, \eqn{m_{0j}},
-\eqn{v_{0j}} of the model. Absent fields keep the defaults; unknown
-fields are ignored.}
+fields: \code{a_sigma}, \code{b_sigma}, \code{a_tau}, \code{b_tau},
+\code{p_mix} (in [0, 1]), \code{m_mu}, \code{v_mu}, \code{m_nex},
+\code{v_nex}, and \code{v_beta}. \code{p_mix}, \code{m_nex}, and
+\code{v_nex} can be scalar or length K.}
 
-\item{pooling}{Pooling mode: one of \code{"exnex"} (EXNEX hierarchy with
-mixture indicators \eqn{Z_j}, exchangeable center \eqn{\mu} and
-between-basket variance \eqn{\tau^2}), \code{"complete"} (a single shared
-basket effect with prior \eqn{\mathcal N(m_{\mu}, v_{\mu})}; the
-EXNEX-specific priors are ignored) or \code{"none"} (independent basket
-effects with priors \eqn{\mathcal N(m_{0j}, v_{0j})}; the EXNEX-specific
-priors are ignored).}
+\item{pooling}{One of \code{"exnex"}, \code{"complete"}, or \code{"none"}.}
 
-\item{verbose}{If \code{TRUE}, report chain progress every 10\% of the
-iterations on the standard output (or through \code{progress_hook});
-silence with \code{verbose = FALSE}. Default \code{TRUE}.}
+\item{verbose}{If \code{TRUE}, print progress every 10\% of iterations (or
+pass lines to \code{progress_hook}).}
 
-\item{iter}{Total number of MCMC iterations}
+\item{iter}{Total MCMC iterations.}
 
-\item{warmup}{Number of iterations to discard}
+\item{warmup}{Warmup iterations to discard.}
 
-\item{thin}{Keep every \code{thin}-th post-warmup draw (thinning
-interval); must be a positive integer}
+\item{thin}{Keep every \code{thin}-th post-warmup draw.}
 
-\item{chains}{Number of independent chains to run}
+\item{chains}{Number of chains (kept for interface metadata).}
 
-\item{chain_label}{Optional label (e.g. the chain number) shown in the
-progress lines; empty string omits it.}
+\item{chain_label}{Optional chain label for progress messages.}
 
-\item{progress_hook}{Optional R function called with one argument
-(the progress line) at every 10\% milestone instead of printing to the
-standard output; used by the parallel runner to relay progress to the
-master session.}
+\item{progress_hook}{Optional R callback taking one progress string.}
+
+\item{keep_latent}{If \code{TRUE} and \code{pooling == "exnex"}, also return
+post-warmup draws of \code{z_1..z_K}, \code{mu}, and \code{tau2}.}
 }
 \value{
-List containing posterior draws, priors, metadata, and diagnostics
+List with \code{draws}, \code{latent} (or \code{NULL}),
+  \code{priors}, \code{iter}, \code{warmup}, \code{thin}, \code{chains},
+  and \code{diagnostics}.
 }
 \description{
-Implements Gibbs sampling for Bayesian EXNEX right-censored
+Runs the data-augmented Gibbs sampler for Bayesian right-censored
 log-normal survival models with optional covariates.
 }
 \keyword{internal}

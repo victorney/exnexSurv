@@ -1,3 +1,60 @@
+# exnexSurv 1.5.0
+
+## New features
+
+* `pooling_surv()` now preserves the original basket labels in `fit$data$group_levels`
+  and the grouping column name in `fit$data$group_col`. Downstream functions
+  (`survival_curves()`, `median_survival()`, `rmst()`, `probability_superiority()`,
+  `rank_probabilities()`, `shrinkage_plot()`, and `posterior_predictive_check()`)
+  use those labels directly instead of sorting group numbers as text, which
+  previously scrambled groups once `K >= 10`.
+* Added `keep_latent = FALSE` to `pooling_surv()`. When `TRUE` under
+  `pooling = "exnex"`, `fit$latent` stores post-warmup draws of `z_1..z_K`,
+  `mu`, and `tau2`. Use `exchangeability_probabilities(fit)` to get posterior
+  exchangeability probabilities `Pr(Z_j = 1 | data)` per basket.
+* `survival::Surv()` is now imported and reexported so users can call
+  `Surv(time, event)` after `library(exnexSurv)` without loading `survival`.
+* `summary.pooling_surv()` gains a `pars` filter and preserves fractional
+  quantiles such as `q2.5` and `q97.5`.
+
+## Bug fixes and breaking changes
+
+* Factor and character covariates now work in both formula and data.frame
+  interfaces, as well as `newdata` passed to `survival_curves()`,
+  `median_survival()`, and `rmst()` via `hardhat::forge()`. Dot formulas
+  (`~ .`), `factor(group)`, and one-basket fits (`K = 1`) work as expected;
+  one-sided formulas and non-right-censored `Surv` objects raise clear errors.
+* `survival_curves()`, `median_survival()`, and `rmst()` with `newdata = NULL`
+  now return all `K` baskets instead of dropping baskets `2..K` with a warning.
+  When `newdata` is supplied for multi-group fits, it must include the group column.
+* `rmst()` now evaluates the exact closed-form log-normal integral rather than a
+  trapezoidal grid (`grid_points` is deprecated and ignored).
+* `posterior_predictive_check()` now simulates `n_replicates` posterior
+  predictive datasets with each patient's observed covariates and censoring,
+  returns `lwr` and `upr` bands, plots observed Kaplan-Meier steps with
+  `geom_step()`, and handles 100%-censored or empty baskets.
+* `shrinkage_plot()` handles baskets whose Kaplan-Meier median is not reached
+  without dropping posterior intervals.
+* `rank_probabilities()` handles `K = 1` cleanly and breaks ties at random
+  (warning when `pooling = "complete"`).
+* `compute_waic()` fixes pointwise `waic` values, uses sample variance (`S - 1`)
+  for `p_waic`, fixes `se_elpd_waic`, and adds `se_waic`. `compare_waic()`
+  checks that all models share the same data and adds `elpd_diff` and `se_diff`.
+* `simulate_data()` now calibrates the uniform censoring bound via `uniroot()` so
+  realized censoring tracks `censoring_rate`, honors `censor_upper` on its own,
+  accepts a length-`K` vector for `theta`, and leaves `.Random.seed` untouched.
+* `priors$p_mix` now allows boundary values `0` and `1`. Unknown prior names in
+  `pooling_surv()` now raise an error with typo suggestions instead of being
+  silently ignored, and unknown arguments in `...` are rejected.
+* `print.pooling_surv()` defaults to `show_trace = FALSE`, avoiding unwanted
+  `Rplots.pdf` files during inspection.
+* Sequential `pooling_surv()` and `simulate_data()` calls restore `.Random.seed`,
+  and `plot.pooling_surv()` restores the `bayesplot` color scheme.
+* Parallel execution respects an already-active non-sequential `future::plan()`
+  and caps automatic `multisession` workers at `availableCores(omit = 1)`.
+* Fitted objects saved with `exnexSurv` 1.4.0 should be refitted with 1.5.0 so
+  `group_levels`, `group_col`, and the covariate blueprint are present.
+
 # exnexSurv 1.4.0
 
 _Released 2026-09-12_

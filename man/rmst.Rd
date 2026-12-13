@@ -2,30 +2,31 @@
 % Please edit documentation in R/survival.R
 \name{rmst}
 \alias{rmst}
-\title{Restricted mean survival time (RMST) from an pooling_surv fit}
+\title{Restricted mean survival time (RMST) from a pooling_surv fit}
 \usage{
-rmst(fit, tmax = NULL, newdata = NULL, level = 0.95, grid_points = 400, ...)
+rmst(fit, tmax = NULL, newdata = NULL, level = 0.95, grid_points = NULL, ...)
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{tmax}{A positive scalar horizon up to which the RMST is computed.
-Defaults to `max(fit$data$time)`.}
+\item{tmax}{Positive scalar horizon. Defaults to \code{max(fit$data$time)}.}
 
-\item{newdata}{Optional data frame (one row gives one RMST).}
+\item{newdata}{Optional data frame with covariates and group column.}
 
-\item{level}{Credible-interval level (default `0.95`).}
+\item{level}{Credible-interval level (default \code{0.95}).}
 
-\item{grid_points}{Resolution of the numerical quadrature (default `400`).}
+\item{grid_points}{Deprecated; ignored because RMST is now exact.}
 
 \item{...}{Unused.}
 }
 \value{
-A `data.frame` with columns `group`, `rmst`, `lower`, `upper`.
+A \code{data.frame} with columns \code{group}, \code{rmst},
+  \code{lower}, and \code{upper}.
 }
 \description{
-Computes the restricted mean survival time up to a horizon `tmax`:
-\deqn{RMST(tmax) = \int_0^{tmax} S(t)\,dt.}
-The integral is evaluated numerically (trapezoidal rule over a fine grid)
-for every posterior draw, then summarised with posterior quantiles.
+Computes the restricted mean survival time up to horizon \code{tmax} using
+the closed-form log-normal integral:
+\deqn{\int_0^{t_{\max}} S(t)\,dt = t_{\max}\,\big(1 - \Phi(z)\big) +
+  \exp(\eta + \sigma^2/2)\,\Phi(z - \sigma), \quad
+  z = \frac{\log t_{\max} - \eta}{\sigma}.}
 }

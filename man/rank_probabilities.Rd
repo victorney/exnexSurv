@@ -14,36 +14,32 @@ rank_probabilities(
 )
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{newdata}{Optional data frame with one row per group used to fix
-covariates. If `NULL`, covariates are set to zero.}
+\item{newdata}{Optional data frame with one row per group giving covariates
+for evaluation. If \code{NULL}, covariates are zero.}
 
-\item{function_of}{Character; one of `"median"`, `"survival"` (alias
-`"S_t"`), or `"rmst"`.}
+\item{function_of}{One of \code{"median"}, \code{"survival"} (alias
+\code{"S_t"}), or \code{"rmst"}.}
 
-\item{times}{Scalar time when `function_of = "survival"`.}
+\item{times}{Positive scalar time when \code{function_of = "survival"}.}
 
-\item{tmax}{Positive horizon when `function_of = "rmst"`.}
+\item{tmax}{Positive horizon when \code{function_of = "rmst"}.}
 
 \item{...}{Unused.}
 }
 \value{
-A data frame with columns `group`, `rank`, and `prob`. Rank 1 is
-  the largest summary value (best group).
+A data frame with columns \code{group}, \code{rank}, and \code{prob}.
+  Rank 1 is the largest summary value.
 }
 \description{
-For every posterior draw, the groups are ranked by a chosen survival
-summary (median survival, survival at a fixed time, or RMST) and the
-frequency of each rank is returned. Useful as a decision aid: the row of
-the output for rank 1 gives the posterior probability that each group is
-the best.
+Ranks the groups at every posterior draw by median survival, survival at
+\code{times}, or RMST up to \code{tmax}, and returns the frequency of each
+rank. Ties are broken at random.
 }
 \examples{
-set.seed(2719)
-trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-fit <- pooling_surv(survival::Surv(time, event) ~ group,
-                    data = trial_data,
-                    iter = 300, warmup = 150, chains = 2)
+trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+                    iter = 300, warmup = 150, chains = 2, verbose = FALSE)
 rank_probabilities(fit)
 }

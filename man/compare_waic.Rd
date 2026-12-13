@@ -7,22 +7,16 @@
 compare_waic(..., digit = 2)
 }
 \arguments{
-\item{...}{Two or more fitted `pooling_surv` objects.}
+\item{...}{Two or more fitted \code{pooling_surv} objects.}
 
-\item{digit}{Number of decimal places for the reported statistics.}
+\item{digit}{Number of decimal places for numeric columns. Default is 2.}
 }
 \value{
-A `data.frame` with one row per model and columns `model`, `waic`,
-  `se_elpd_waic`, `lpd`, `p_waic`, `elpd_waic`.
+A \code{data.frame} with columns \code{model}, \code{waic},
+  \code{se_waic}, \code{elpd_waic}, \code{elpd_diff}, \code{se_diff},
+  \code{p_waic}, and \code{lpd}.
 }
 \description{
-Computes [compute_waic()] for each supplied fit and reports them in a
-single `data.frame`, sorted by ascending WAIC.
-}
-\details{
-Fits are labelled with the variable names used in the call when supplied
-unnamed (e.g. `fit_exnex`, `fit_complete`), or by the names given to
-`...`; when even those are unavailable, the fitted `pooling` variant is
-used, with a final `fit1`/`fit2` fallback for duplicate or anonymous
-labels.
+Computes \code{\link{compute_waic}()} for each fit, checks that all fits use
+the same data, and returns a comparison table sorted by ascending WAIC.
 }

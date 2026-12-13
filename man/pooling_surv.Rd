@@ -24,6 +24,7 @@ pooling_surv(x, ...)
   group_col = NULL,
   seed = NULL,
   verbose = TRUE,
+  keep_latent = FALSE,
   ...
 )
 
@@ -40,157 +41,132 @@ pooling_surv(x, ...)
   group_col = NULL,
   seed = NULL,
   verbose = TRUE,
+  keep_latent = FALSE,
   ...
 )
 }
 \arguments{
-\item{x}{An object containing the predictors (subgroup assignment).
-Can be a data frame or a formula.}
+\item{x}{A model formula or a data frame of predictors.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{...}{Additional arguments passed to methods (unused arguments raise an
+error).}
 
-\item{formula}{A model formula with structure: `Surv(time, event) ~ group + covariates`.
-The first RHS variable is the group/basket assignment. Additional variables are covariates.}
+\item{formula}{Two-sided formula \code{Surv(time, event) ~ group + covariates}.
+The first right-hand-side variable is the basket assignment unless
+\code{group_col} is given.}
 
-\item{data}{A data frame containing the variables in the formula.}
+\item{data}{Data frame containing the formula variables.}
 
-\item{pooling}{Pooling mode for the basket effects: one of
-\code{"exnex"} (default), \code{"complete"}, or \code{"none"} (see
-Description).}
+\item{pooling}{Pooling mode: \code{"exnex"} (default), \code{"complete"}, or
+\code{"none"}.}
 
 \item{priors}{Optional named list of prior hyperparameters. Supported fields:
-\code{a_sigma}, \code{b_sigma} (inverse-Gamma shape and scale for the
-residual variance \eqn{\sigma^2}); \code{a_tau}, \code{b_tau}
-(inverse-Gamma for the between-basket variance \eqn{\tau^2}.
-Only used with \code{pooling = "exnex"}); \code{p_mix} (EXNEX mixture
-weight, strictly between 0 and 1. Only used with
-\code{pooling = "exnex"}); \code{m_mu}, \code{v_mu} (prior mean and
-variance of the exchangeable center \eqn{\mu}; with
-\code{pooling = "complete"} they act as the prior of the shared basket
-effect); \code{m_nex}, \code{v_nex} (prior mean and variance of the
-nonexchangeable component; with \code{pooling = "none"} they are the
-priors of the independent basket effects); \code{v_beta}
-(variance of the regression-coefficient prior). \code{p_mix}, \code{m_nex},
-and \code{v_nex} each accept either a scalar, replicated across baskets, or
-a numeric vector of length K with one value per basket, matching the
-basket-specific notation of the model. All other fields are scalars. Absent
-fields keep the defaults
-(inverse-Gamma(2,2) for the variances, \code{p_mix = 0.5},
+\code{a_sigma}, \code{b_sigma} (inverse-Gamma shape and scale for
+\eqn{\sigma^2}); \code{a_tau}, \code{b_tau} (inverse-Gamma for
+\eqn{\tau^2}); \code{p_mix} (EXNEX mixture weight in \code{[0, 1]});
+\code{m_mu}, \code{v_mu} (prior mean and variance for \eqn{\mu}, or the
+shared effect under \code{"complete"}); \code{m_nex}, \code{v_nex} (prior
+mean and variance for the non-exchangeable component, or independent effects
+under \code{"none"}); and \code{v_beta} (prior variance for \eqn{\beta}).
+\code{p_mix}, \code{m_nex}, and \code{v_nex} accept a scalar or a length-K
+vector. Defaults are inverse-Gamma(2, 2), \code{p_mix = 0.5},
 \code{m_mu = 0}, \code{v_mu = 1e4}, \code{m_nex = 0}, \code{v_nex = 1e4},
-\code{v_beta = 1e4}); unknown fields are ignored. Priors that are
-irrelevant for the selected \code{pooling} mode are ignored with a warning.}
+and \code{v_beta = 1e4}. Unknown prior names raise an error; valid priors
+unused in the selected \code{pooling} mode raise a warning.}
 
-\item{iter}{Total number of MCMC iterations. Default is 2000.}
+\item{iter}{Total MCMC iterations per chain. Default is 2000.}
 
-\item{warmup}{Number of warmup iterations to discard. Default is 1000.
-Posterior samples will have `ceiling((iter - warmup) / thin)` rows per
-chain.}
+\item{warmup}{Warmup iterations discarded per chain. Default is 1000. Each
+chain keeps \code{ceiling((iter - warmup) / thin)} draws.}
 
-\item{thin}{Thinning interval applied after warmup: keep every `thin`-th
-post-warmup draw. Default is 1 (keep all draws). Use `thin > 1` to
-reduce memory and autocorrelation.}
+\item{thin}{Thinning interval applied after warmup. Default is 1.}
 
-\item{chains}{Number of independent MCMC chains. Default is 1.}
+\item{chains}{Number of MCMC chains. Default is 1.}
 
-\item{parallel_chains}{Logical. If `TRUE`, all `chains` run concurrently
-on background R sessions (via the `future` framework); if `FALSE`
-(default), chains run sequentially, one after the other.}
+\item{parallel_chains}{If \code{TRUE}, run chains concurrently via
+\code{future}. Default is \code{FALSE}.}
 
-\item{group_col}{Name of the column in `x` that represents the basket/group assignment.
-If NULL (default), assumes the first column in x is the group.}
+\item{group_col}{Column name for the basket/group variable. When \code{NULL},
+defaults to the first right-hand-side variable (formula interface) or first
+column of \code{x} (data.frame interface).}
 
-\item{seed}{Random seed for reproducibility (optional).}
+\item{seed}{Optional integer seed for reproducibility.}
 
-\item{verbose}{If TRUE (default), show a live progress bar (`progressr`)
-that advances as the chains run, in both sequential and parallel
-execution. Silence it with `verbose = FALSE`.}
+\item{verbose}{If \code{TRUE} (default), show a \code{progressr} progress bar.}
 
-\item{y}{A Surv object or matrix containing outcome (time and event status).}
+\item{keep_latent}{If \code{TRUE} and \code{pooling = "exnex"}, store draws
+of \code{z_1..z_K}, \code{mu}, and \code{tau2} in \code{fit$latent}.
+Default is \code{FALSE}.}
+
+\item{y}{A \code{Surv(time, event)} object, 2-column matrix, or data frame.}
 }
 \value{
-An object of class `pooling_surv` containing posterior samples and metadata.
-  Components include \code{pooling} (the fitted variant), \code{draws} (a data
-  frame with columns \code{theta_1}, ..., \code{theta_K}, \code{beta_1}, ...,
-  \code{beta_P}, and \code{sigma2}; under \code{pooling = "complete"} the
-  \code{theta_*} columns hold identical draws from the shared effect),
-  \code{data} (the processed data: \code{time}, \code{event},
-  \code{group}, \code{X}, \code{n}, \code{n_groups}, \code{n_covariates},
-  \code{cov_names}, \code{chain_seeds}), \code{priors} (the supplied priors),
-  \code{resolved_priors} (defaults merged with overrides), \code{iter},
-  \code{warmup}, \code{chains}, and \code{blueprint}. Use \code{summary()},
-  \code{print()}, and \code{plot()} to inspect it.
+An object of class \code{pooling_surv} with components:
+\describe{
+  \item{draws}{Data frame of post-warmup draws (\code{theta_1..theta_K},
+    \code{beta_1..beta_P}, \code{sigma2}). Under \code{pooling = "complete"},
+    all \code{theta_*} columns match the shared effect.}
+  \item{latent}{When \code{keep_latent = TRUE} and \code{pooling = "exnex"},
+    a data frame of draws for \code{z_1..z_K}, \code{mu}, and \code{tau2};
+    otherwise \code{NULL}.}
+  \item{data}{Processed data list (\code{time}, \code{event}, \code{group},
+    \code{group_levels}, \code{group_col}, \code{X}, \code{n}, \code{n_groups},
+    \code{n_covariates}, \code{cov_names}, \code{chain_seeds}).}
+  \item{pooling}{Selected pooling mode.}
+  \item{priors}{User-supplied prior overrides.}
+  \item{resolved_priors}{Full list of prior values used by the sampler.}
+  \item{iter, warmup, thin, chains}{MCMC settings.}
+  \item{blueprint}{Covariate \code{hardhat} blueprint used for \code{newdata},
+    or \code{NULL} when there are no covariates.}
+}
 }
 \description{
 Fits Bayesian models for right-censored log-normal survival data in basket
-trials using a data-augmented Gibbs sampler. The `pooling` argument selects
-the structural assumption on the basket effects:
-}
-\details{
-For patient \eqn{i}, the model is
+trials using a data-augmented Gibbs sampler. For patient \eqn{i}, the model
+is
 \deqn{\log T_i = \theta_{g[i]} + X_i^{\mathsf T}\beta + \varepsilon_i,\quad
 \varepsilon_i\sim\mathcal N(0,\sigma^2),}
-and the argument \code{pooling} selects the prior structure of the basket
-effects \eqn{\theta_j}:
+and \code{pooling} selects the prior on the basket effects \eqn{\theta_j}:
 \describe{
-  \item{\code{"exnex"} (default)}{latent EXNEX hierarchy,
+  \item{\code{"exnex"} (default)}{EXNEX mixture hierarchy,
     \deqn{\theta_j\mid Z_j\sim Z_j\,\mathcal N(\mu,\tau^2)
     +(1-Z_j)\,\mathcal N(m_{0j},v_{0j}),\quad
     Z_j\sim\mathrm{Bern}(p_{\mathrm{exch},j}),}
-    so that each basket either borrows strength from the exchangeable
-    component \eqn{\mathcal N(\mu,\tau^2)} or follows its own
-    non-exchangeable prior \eqn{\mathcal N(m_{0j},v_{0j})}.}
-  \item{\code{"complete"}}{complete pooling: a single shared basket effect
-    \eqn{\theta_j=\theta} for all baskets with prior
-    \eqn{\theta\sim\mathcal N(m_{\mu},v_{\mu})}.}
-  \item{\code{"none"}}{no pooling: independent basket effects,
+    letting each basket borrow strength from the exchangeable component
+    \eqn{\mathcal N(\mu,\tau^2)} or fall back to its own non-exchangeable
+    prior \eqn{\mathcal N(m_{0j},v_{0j})}.}
+  \item{\code{"complete"}}{complete pooling: one shared basket effect
+    \eqn{\theta_j=\theta} with prior \eqn{\theta\sim\mathcal N(m_{\mu},v_{\mu})}.}
+  \item{\code{"none"}}{no pooling: independent basket effects
     \eqn{\theta_j\sim\mathcal N(m_{0j},v_{0j})} for \eqn{j=1,\dots,K}.}
 }
-The first predictor variable in the model formula is interpreted as the
-basket/group assignment; additional variables are covariates in the linear
-predictor on the log-survival scale.
-
-Censored event times are handled by data augmentation: a censored log-time is
-imputed from its truncated-Normal conditional distribution (inverse-CDF in log
-space) before the remaining parameters are updated with their conjugate full
-conditionals. The sampler keeps only the posterior draws of \eqn{\theta_j},
-\eqn{\beta}, and \eqn{\sigma^2}.
+The first variable on the right-hand side of the formula (or \code{group_col})
+defines the basket assignment. Other predictors become columns of \eqn{X},
+with factor and character covariates dummy-coded via reference contrasts.
 }
 \examples{
-# Small simulated dataset: three baskets, one covariate, ~25\% censoring
 set.seed(1)
-n <- 90
-group <- factor(rep(1:3, each = 30))
-x1 <- rnorm(n)
-eta <- rep(c(1.1, 1.6, 2.0), each = 30) + 0.5 * x1
-true_time <- exp(eta + rnorm(n, 0, 0.6))
-cens_time <- runif(n, 2, 9)
-d <- data.frame(
-  time = pmin(true_time, cens_time),
-  event = as.integer(true_time <= cens_time),
-  group = group,
-  x1 = x1
-)
+d <- simulate_data(n = 30, K = 3, beta = 0.5, sigma = 0.6,
+                   censoring_rate = 0.25, seed = 1)
 
-# Fit the EXNEX hierarchy with group effects and one covariate
 fit <- pooling_surv(
-  survival::Surv(time, event) ~ group + x1,
+  Surv(time, event) ~ group + x1,
   data = d,
   priors = list(p_mix = 0.7),
-  iter = 300, warmup = 150, chains = 1
+  iter = 300, warmup = 150, chains = 1, verbose = FALSE
 )
-print(fit, show_trace = FALSE)
+print(fit)
 summary(fit)
 
-# Complete and no pooling use the same data augmentation machinery
 fit_complete <- pooling_surv(
-  survival::Surv(time, event) ~ group + x1,
+  Surv(time, event) ~ group + x1,
   data = d, pooling = "complete",
-  iter = 300, warmup = 150, chains = 1
+  iter = 300, warmup = 150, chains = 1, verbose = FALSE
 )
 fit_none <- pooling_surv(
-  survival::Surv(time, event) ~ group + x1,
+  Surv(time, event) ~ group + x1,
   data = d, pooling = "none",
-  iter = 300, warmup = 150, chains = 1
+  iter = 300, warmup = 150, chains = 1, verbose = FALSE
 )
 
 }
