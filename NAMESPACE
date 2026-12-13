@@ -7,9 +7,11 @@ S3method(pooling_surv,default)
 S3method(pooling_surv,formula)
 S3method(print,pooling_surv)
 S3method(summary,pooling_surv)
+export(Surv)
 export(compare_waic)
 export(compute_waic)
 export(convergence_diagnostics)
+export(exchangeability_probabilities)
 export(exnex_surv)
 export(median_survival)
 export(pooling_surv)
@@ -30,5 +32,9 @@ importFrom(stats,
   pnorm,
   rnorm,
   runif
+)
+importFrom(survival,
+  Surv,
+  survfit
 )
 useDynLib(exnexSurv, .registration = TRUE)

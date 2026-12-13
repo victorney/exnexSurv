@@ -8,45 +8,50 @@ posterior_predictive_check(
   fit,
   times = NULL,
   n_replicates = 200,
-  newdata = NULL,
+  level = 0.95,
   plot = TRUE,
+  seed = NULL,
+  newdata = NULL,
   ...
 )
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{times}{Optional vector of evaluation times; defaults to a grid of
-100 points between 0 and the largest observed time.}
+\item{times}{Evaluation times. Defaults to 100 points from 0 to
+\code{1.05 * max(fit$data$time)}.}
 
-\item{n_replicates}{Number of posterior draws used for the replicated
-Kaplan-Meier band. Default 200.}
+\item{n_replicates}{Number of posterior draws to simulate. Default is 200.}
 
-\item{newdata}{Optional data frame with one row per group giving the
-covariates for the predictive curves. If `NULL`, covariates are zero.}
+\item{level}{Credible-interval level for the replicated band. Default is 0.95.}
 
-\item{plot}{Should a `ggplot2` figure be drawn? Default `TRUE`.}
+\item{plot}{Should a \code{ggplot2} figure be drawn? Default is \code{TRUE}.}
+
+\item{seed}{Optional integer seed for the predictive simulations.}
+
+\item{newdata}{Deprecated; ignored because the check uses each patient's
+observed covariates.}
 
 \item{...}{Unused.}
 }
 \value{
-Invisibly returns a list with `posterior` (data frame: `group`,
-  `time`, `mean`, `lwr`, `upr`) and `observed` (data frame: `group`,
-  `time`, `surv`). Requires `ggplot2` when `plot = TRUE`.
+Invisibly returns a list with \code{posterior} (data frame:
+  \code{group}, \code{time}, \code{mean}, \code{lwr}, \code{upr}) and
+  \code{observed} (data frame: \code{group}, \code{time}, \code{surv}).
 }
 \description{
-Posterior predictive check of the fitted log-normal AFT model: the
-posterior predictive mean survival curve per group (averaged over all
-posterior draws) is overlaid with the observed Kaplan-Meier curve and a
-band of replicated Kaplan-Meier curves. Systematic separation of the
-observed KM from the posterior mean band indicates model misfit for that
-group.
+Simulates replicated datasets from the posterior distribution (using each
+patient's observed covariates and censoring pattern), computes Kaplan-Meier
+curves per basket, and overlays the replicated credible band with the
+observed Kaplan-Meier curve.
 }
 \examples{
-set.seed(2719)
-trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-fit <- pooling_surv(survival::Surv(time, event) ~ group,
-                    data = trial_data,
-                    iter = 300, warmup = 150, chains = 2)
-\dontrun{posterior_predictive_check(fit)}
+\donttest{
+trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+                    iter = 300, warmup = 150, chains = 2, verbose = FALSE)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  posterior_predictive_check(fit)
+}
+}
 }

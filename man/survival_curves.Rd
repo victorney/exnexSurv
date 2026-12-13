@@ -2,43 +2,35 @@
 % Please edit documentation in R/survival.R
 \name{survival_curves}
 \alias{survival_curves}
-\title{Survival curves from an pooling_surv fit}
+\title{Survival curves from a pooling_surv fit}
 \usage{
 survival_curves(fit, newdata = NULL, times = NULL, level = 0.95, ...)
 }
 \arguments{
-\item{fit}{A fitted `pooling_surv` object.}
+\item{fit}{A fitted \code{pooling_surv} object.}
 
-\item{newdata}{Optional data frame with columns matching the covariates of
-the model. If it contains a `group` column, that is used for the group
-index; otherwise the first group is used for all rows.}
+\item{newdata}{Optional data frame of covariates and a group column (matching
+the group column used when fitting).}
 
-\item{times}{Optional numeric vector of times at which to evaluate the
-curves. If `NULL`, a sensible grid is built from the observed follow-up
-times.}
+\item{times}{Optional numeric vector of evaluation times. Defaults to a
+100-point grid from 0 to \code{max(fit$data$time)}.}
 
-\item{level}{Credible-interval level (default `0.95`).}
+\item{level}{Credible-interval level (default \code{0.95}).}
 
 \item{...}{Unused.}
 }
 \value{
-An object of class `survival_exnex` (also a `data.frame`) with long
-  format columns: `time`, `median`, `lower`, `upper`, and `group`.
+An object of class \code{survival_exnex} (a data frame) with columns
+  \code{time}, \code{median}, \code{lower}, \code{upper}, and \code{group}.
 }
 \description{
-Computes posterior survival curves \eqn{S(t) = \Pr(T > t)} from a fitted
-`pooling_surv` model for a log-normal AFT specification:
-\deqn{\log T_i = \theta_{g[i]} + X_i^\top\beta + \varepsilon,\qquad
-  \varepsilon\sim\mathcal N(0,\sigma^2).}
-For a fixed time \eqn{t} and linear predictor \eqn{\eta}, the survival
-probability of the log-normal distribution is
+Computes posterior survival curves \eqn{S(t) = \Pr(T > t)} for a log-normal
+AFT fit:
 \deqn{S(t) = 1 - \Phi\!\left(\frac{\log t - \eta}{\sigma}\right),}
-where \eqn{\sigma^2} is the residual variance. Posterior draws of
-\eqn{(\theta, \beta, \sigma^2)} are propagated through this expression to
-obtain a full posterior distribution of \eqn{S(t)} at each time point.
+where \eqn{\eta = \theta_{g[i]} + X_i^{\mathsf T}\beta}.
 }
 \details{
-If `newdata` is supplied, each row is evaluated at its own group and
-covariate values; otherwise the covariates are fixed at zero and the
-first group is used (with a warning if more than one group exists).
+When \code{newdata = NULL}, evaluates all \eqn{K} baskets at covariates equal
+to zero. When \code{newdata} is supplied, each row is evaluated at its own
+group and covariates.
 }

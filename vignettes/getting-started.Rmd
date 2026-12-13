@@ -33,7 +33,6 @@ The current interface supports:
 
 ```{r}
 library(exnexSurv)
-library(survival)
 
 simulate_surv_data <- function(
   theta,
@@ -75,6 +74,7 @@ sim_data <- simulate_surv_data(
   n_per_group = 50,
   seed = 6421
 )
+levels(sim_data$group) <- c("Lung", "Breast", "Colon")
 
 head(sim_data)
 mean(sim_data$event)
@@ -92,7 +92,8 @@ fit_formula <- pooling_surv(
   seed = 6421
 )
 
-print(fit_formula, show_trace = FALSE)
+print(fit_formula)
+fit_formula$data$group_levels
 summary(fit_formula)
 ```
 
@@ -112,7 +113,7 @@ fit_parallel <- pooling_surv(
   seed = 6421
 )
 
-print(fit_parallel, show_trace = FALSE)
+print(fit_parallel)
 plot(
   fit_parallel,
   parameters = c("theta_1", "theta_2", "theta_3", "beta_1", "sigma2"),
@@ -188,10 +189,13 @@ fit_formula$resolved_priors
 ```
 
 To customize a prior, pass a named list to `priors`; for example,
-`priors = list(p_mix = 0.7, a_tau = 3, b_tau = 3)`. The fields `p_mix`, `m_nex`, and
-`v_nex` also accept a vector of length equal to the number of baskets, assigning one value
-per basket. See the vignette *The EXNEX Model, Priors, and Data Augmentation* for the full
-list of hyperparameters and how to set them.
+`priors = list(p_mix = 0.7, a_tau = 3, b_tau = 3)`. Unknown prior names raise an
+error (with typo suggestions), and priors unused by the selected `pooling` mode raise
+a warning. The fields `p_mix`, `m_nex`, and `v_nex` also accept a numeric vector of
+length `K`, assigning one value per basket. Pass `keep_latent = TRUE` if you also want
+posterior exchangeability probabilities via `exchangeability_probabilities()`. See the
+vignette *The EXNEX Model, Priors, and Data Augmentation* for the full list of
+hyperparameters and how to set them.
 
 ## Notes
 

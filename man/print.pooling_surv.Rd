@@ -2,14 +2,14 @@
 % Please edit documentation in R/pooling_surv_methods.R
 \name{print.pooling_surv}
 \alias{print.pooling_surv}
-\title{Print an pooling_surv fit}
+\title{Print a pooling_surv fit}
 \usage{
-\method{print}{pooling_surv}(x, show_trace = TRUE, parameters = NULL, max_parameters = Inf, ...)
+\method{print}{pooling_surv}(x, show_trace = FALSE, parameters = NULL, max_parameters = Inf, ...)
 }
 \arguments{
-\item{x}{A fitted `pooling_surv` object.}
+\item{x}{A fitted \code{pooling_surv} object.}
 
-\item{show_trace}{Should traceplots be shown? Default is `TRUE`.}
+\item{show_trace}{Should traceplots be shown? Default is \code{FALSE}.}
 
 \item{parameters}{Optional character vector of parameter names for traceplots.}
 
@@ -18,7 +18,7 @@
 \item{...}{Unused.}
 }
 \value{
-Invisibly returns `x`.
+Invisibly returns \code{x}.
 }
 \description{
 Prints a compact summary and optionally traceplots of posterior draws.

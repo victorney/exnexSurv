@@ -2,20 +2,22 @@
 % Please edit documentation in R/pooling_surv_methods.R
 \name{summary.pooling_surv}
 \alias{summary.pooling_surv}
-\title{Summarize posterior draws from an pooling_surv fit}
+\title{Summarize posterior draws from a pooling_surv fit}
 \usage{
-\method{summary}{pooling_surv}(object, probs = c(0.05, 0.5, 0.95), ...)
+\method{summary}{pooling_surv}(object, probs = c(0.05, 0.5, 0.95), pars = NULL, ...)
 }
 \arguments{
-\item{object}{A fitted `pooling_surv` object.}
+\item{object}{A fitted \code{pooling_surv} object.}
 
-\item{probs}{Quantiles to report.}
+\item{probs}{Quantiles to report. Default is \code{c(0.05, 0.5, 0.95)}.}
+
+\item{pars}{Optional character vector of parameter names to subset.}
 
 \item{...}{Unused.}
 }
 \value{
-A data frame with posterior summaries.
+A data frame with posterior summaries and convergence diagnostics.
 }
 \description{
-Summarize posterior draws from an pooling_surv fit
+Summarize posterior draws from a pooling_surv fit
 }

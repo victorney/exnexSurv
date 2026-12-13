@@ -1,33 +1,19 @@
 #' Convergence diagnostics (R-hat and effective sample size)
 #'
-#' Computes R-hat, bulk effective sample size (ESS), and tail ESS for every
-#' parameter of a fitted `pooling_surv` object, using the `posterior`
-#' package. All three follow the definitions in Vehtari, Gelman, Simpson,
-#' Carpenter & Buerkner (2021, "Rank-normalization, folding, and
-#' localization"): the R-hat is split and rank-normalized, bulk ESS is
-#' computed on rank-normalized draws, and tail ESS quantifies sampling
-#' adequacy in the 5%/95% tails. Each chain is split in half before the
-#' diagnostic is computed (so `chains = 1` still gets a meaningful R-hat).
+#' Computes split rank-normalized R-hat, bulk ESS, and tail ESS for every
+#' parameter of a fitted \code{pooling_surv} object using \code{posterior}.
 #'
-#' Rules of thumb: R-hat close to 1.0 (say < 1.01) and ESS in the hundreds
-#' give reasonably stable summaries. Low ESS with a good R-hat means the
-#' chain is slow to move but honest; both R-hat above ~1.01 and very low
-#' ESS (e.g. below 100) are worth investigating before trusting the
-#' posterior.
-#'
-#' @param fit A fitted `pooling_surv` object (result of `pooling_surv()`).
+#' @param fit A fitted \code{pooling_surv} object.
 #' @param ... Unused.
 #'
-#' @return A data frame with one row per parameter and columns `parameter`,
-#'   `rhat`, `ess_bulk`, and `ess_tail`. All values are `NA` if the
-#'   `posterior` package is not installed.
+#' @return A data frame with columns \code{parameter}, \code{rhat},
+#'   \code{ess_bulk}, and \code{ess_tail}. Values are \code{NA} if
+#'   \code{posterior} is not installed.
 #'
 #' @examples
-#' set.seed(2719)
-#' trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-#' fit <- pooling_surv(survival::Surv(time, event) ~ group,
-#'                     data = trial_data,
-#'                     iter = 300, warmup = 150, chains = 2)
+#' trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+#' fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+#'                     iter = 300, warmup = 150, chains = 2, verbose = FALSE)
 #' convergence_diagnostics(fit)
 #' @export
 convergence_diagnostics <- function(fit, ...) {
@@ -39,7 +25,8 @@ convergence_diagnostics <- function(fit, ...) {
     rhat = NA_real_,
     ess_bulk = NA_real_,
     ess_tail = NA_real_,
-    row.names = NULL
+    row.names = NULL,
+    stringsAsFactors = FALSE
   )
 
   if (!requireNamespace("posterior", quietly = TRUE)) {
@@ -51,9 +38,7 @@ convergence_diagnostics <- function(fit, ...) {
     return(out)
   }
 
-  # per-variable diagnostics on a (iteration, chain, variable) draws_array;
-  # some posterior versions mis-handle multi-variable batch calls, so each
-  # variable is subsetted individually
+  # Subset each variable individually to avoid multi-variable batch quirks
   arr <- .draws_array_pooling(fit)
   da <- posterior::as_draws_array(arr)
   for (v in seq_along(params)) {
@@ -65,24 +50,19 @@ convergence_diagnostics <- function(fit, ...) {
   out
 }
 
-#' Reshape combined draws into a (iteration, chain, parameter) array
-#'
-#' Draws rows are stored blockwise: chain 1 first, then chain 2, ...
-#' @keywords internal
+#' @noRd
 .draws_array_pooling <- function(fit) {
   m <- as.matrix(fit$draws)
   S <- nrow(m) / fit$chains
   if (S != floor(S)) {
-    stop("draws rows are not an integer multiple of chains; draws frame is corrupt.",
-         call. = FALSE)
+    stop("draws rows are not an integer multiple of chains; draws frame is corrupt.", call. = FALSE)
   }
   a <- array(m, dim = c(as.integer(S), fit$chains, ncol(m)))
   dimnames(a) <- list(NULL, NULL, colnames(m))
   a
 }
 
-#' Convergence diagnostics without warnings (used internally by summary)
-#' @keywords internal
+#' @noRd
 .convergence_diagnostics_silent <- function(fit) {
   if (!requireNamespace("posterior", quietly = TRUE)) {
     return(NULL)
