@@ -1,7 +1,7 @@
 # Main Gibbs Sampler for EXNEX Survival Models
 
-Implements Gibbs sampling for Bayesian EXNEX right-censored log-normal
-survival models with optional covariates.
+Runs the data-augmented Gibbs sampler for Bayesian right-censored
+log-normal survival models with optional covariates.
 
 ## Usage
 
@@ -19,7 +19,8 @@ cpp_exnex_gibbs(
   thin,
   chains,
   chain_label,
-  progress_hook = NULL
+  progress_hook = NULL,
+  keep_latent = FALSE
 )
 ```
 
@@ -27,77 +28,66 @@ cpp_exnex_gibbs(
 
 - time:
 
-  Vector of observed follow-up times (n-vector, all \> 0)
+  Positive finite follow-up times (length n).
 
 - event:
 
-  Vector of event indicators (n-vector, 0 or 1)
+  Event indicators (0 or 1, length n).
 
 - group:
 
-  Vector of group assignments (n-vector, integers 1 to K)
+  Integer group ids from 1 to K (length n).
 
 - X:
 
-  Matrix of covariates (n x P). Can be empty (n x 0) if no covariates.
+  Covariate matrix (n x P); can have 0 columns.
 
 - priors:
 
   Optional named list of prior hyperparameters. Supported fields:
-  `a_sigma`, `b_sigma`, `a_tau`, `b_tau` (inverse-Gamma shape and
-  scale), `p_mix` (EXNEX mixture weight), `m_mu`, `v_mu` (exchangeable
-  mean prior), `m_nex`, `v_nex` (nonexchangeable component), `v_beta`
-  (variance of the regression-coefficient prior). `p_mix`, `m_nex`, and
-  `v_nex` each accept either a scalar, replicated across baskets, or a
-  numeric vector of length K with one value per basket, matching the
-  basket-specific notation \\p\_{\mathrm{exch},j}\\, \\m\_{0j}\\,
-  \\v\_{0j}\\ of the model. Absent fields keep the defaults; unknown
-  fields are ignored.
+  `a_sigma`, `b_sigma`, `a_tau`, `b_tau`, `p_mix` (in \[0, 1\]), `m_mu`,
+  `v_mu`, `m_nex`, `v_nex`, and `v_beta`. `p_mix`, `m_nex`, and `v_nex`
+  can be scalar or length K.
 
 - pooling:
 
-  Pooling mode: one of `"exnex"` (EXNEX hierarchy with mixture
-  indicators \\Z_j\\, exchangeable center \\\mu\\ and between-basket
-  variance \\\tau^2\\), `"complete"` (a single shared basket effect with
-  prior \\\mathcal N(m\_{\mu}, v\_{\mu})\\; the EXNEX-specific priors
-  are ignored) or `"none"` (independent basket effects with priors
-  \\\mathcal N(m\_{0j}, v\_{0j})\\; the EXNEX-specific priors are
-  ignored).
+  One of `"exnex"`, `"complete"`, or `"none"`.
 
 - verbose:
 
-  If `TRUE`, report chain progress every 10% of the iterations on the
-  standard output (or through `progress_hook`); silence with
-  `verbose = FALSE`. Default `TRUE`.
+  If `TRUE`, print progress every 10% of iterations (or pass lines to
+  `progress_hook`).
 
 - iter:
 
-  Total number of MCMC iterations
+  Total MCMC iterations.
 
 - warmup:
 
-  Number of iterations to discard
+  Warmup iterations to discard.
 
 - thin:
 
-  Keep every `thin`-th post-warmup draw (thinning interval); must be a
-  positive integer
+  Keep every `thin`-th post-warmup draw.
 
 - chains:
 
-  Number of independent chains to run
+  Number of chains (kept for interface metadata).
 
 - chain_label:
 
-  Optional label (e.g. the chain number) shown in the progress lines;
-  empty string omits it.
+  Optional chain label for progress messages.
 
 - progress_hook:
 
-  Optional R function called with one argument (the progress line) at
-  every 10% milestone instead of printing to the standard output; used
-  by the parallel runner to relay progress to the master session.
+  Optional R callback taking one progress string.
+
+- keep_latent:
+
+  If `TRUE` and `pooling == "exnex"`, also return post-warmup draws of
+  `z_1..z_K`, `mu`, and `tau2`.
 
 ## Value
 
-List containing posterior draws, priors, metadata, and diagnostics
+List with `draws`, `latent` (or `NULL`), `priors`, `iter`, `warmup`,
+`thin`, `chains`, and `diagnostics`.

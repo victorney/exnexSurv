@@ -1,15 +1,9 @@
-# Survival curves from an pooling_surv fit
+# Survival curves from a pooling_surv fit
 
-Computes posterior survival curves \\S(t) = \Pr(T \> t)\\ from a fitted
-\`pooling_surv\` model for a log-normal AFT specification: \$\$\log T_i
-= \theta\_{g\[i\]} + X_i^\top\beta + \varepsilon,\qquad
-\varepsilon\sim\mathcal N(0,\sigma^2).\$\$ For a fixed time \\t\\ and
-linear predictor \\\eta\\, the survival probability of the log-normal
-distribution is \$\$S(t) = 1 - \Phi\\\left(\frac{\log t -
-\eta}{\sigma}\right),\$\$ where \\\sigma^2\\ is the residual variance.
-Posterior draws of \\(\theta, \beta, \sigma^2)\\ are propagated through
-this expression to obtain a full posterior distribution of \\S(t)\\ at
-each time point.
+Computes posterior survival curves \\S(t) = \Pr(T \> t)\\ for a
+log-normal AFT fit: \$\$S(t) = 1 - \Phi\\\left(\frac{\log t -
+\eta}{\sigma}\right),\$\$ where \\\eta = \theta\_{g\[i\]} + X_i^{\mathsf
+T}\beta\\.
 
 ## Usage
 
@@ -21,22 +15,21 @@ survival_curves(fit, newdata = NULL, times = NULL, level = 0.95, ...)
 
 - fit:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - newdata:
 
-  Optional data frame with columns matching the covariates of the model.
-  If it contains a \`group\` column, that is used for the group index;
-  otherwise the first group is used for all rows.
+  Optional data frame of covariates and a group column (matching the
+  group column used when fitting).
 
 - times:
 
-  Optional numeric vector of times at which to evaluate the curves. If
-  \`NULL\`, a sensible grid is built from the observed follow-up times.
+  Optional numeric vector of evaluation times. Defaults to a 100-point
+  grid from 0 to `max(fit$data$time)`.
 
 - level:
 
-  Credible-interval level (default \`0.95\`).
+  Credible-interval level (default `0.95`).
 
 - ...:
 
@@ -44,12 +37,11 @@ survival_curves(fit, newdata = NULL, times = NULL, level = 0.95, ...)
 
 ## Value
 
-An object of class \`survival_exnex\` (also a \`data.frame\`) with long
-format columns: \`time\`, \`median\`, \`lower\`, \`upper\`, and
-\`group\`.
+An object of class `survival_exnex` (a data frame) with columns `time`,
+`median`, `lower`, `upper`, and `group`.
 
 ## Details
 
-If \`newdata\` is supplied, each row is evaluated at its own group and
-covariate values; otherwise the covariates are fixed at zero and the
-first group is used (with a warning if more than one group exists).
+When `newdata = NULL`, evaluates all \\K\\ baskets at covariates equal
+to zero. When `newdata` is supplied, each row is evaluated at its own
+group and covariates.

@@ -1,22 +1,23 @@
 # Visualize shrinkage of group effects
 
-Compares the hierarchical (EXNEX posterior) estimates of the
-group-specific log-median survival \`theta_j\` (at zero covariates)
-against the unpooled, basket-only Kaplan-Meier median estimate computed
-from the original data. A short segment between the two points per group
-shows the amount of shrinkage (partial pooling) applied by the model.
+Compares posterior estimates of \\\theta_j\\ against unpooled
+Kaplan-Meier log-median survival per basket.
 
 ## Usage
 
 ``` r
-shrinkage_plot(fit, ...)
+shrinkage_plot(fit, level = 0.95, ...)
 ```
 
 ## Arguments
 
 - fit:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
+
+- level:
+
+  Credible-interval level (default `0.95`).
 
 - ...:
 
@@ -24,18 +25,19 @@ shrinkage_plot(fit, ...)
 
 ## Value
 
-Invisibly returns a data frame with columns \`group\`,
-\`posterior_mean\`, \`posterior_lwr\`, \`posterior_upr\`, and
-\`unpooled\` – the log-scale values used in the plot. Requires
-\`ggplot2\`.
+Invisibly returns a data frame with `group`, `posterior_mean`,
+`posterior_lwr`, `posterior_upr`, and `unpooled`. Requires `ggplot2`.
 
 ## Examples
 
 ``` r
-set.seed(2719)
-trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-fit <- pooling_surv(survival::Surv(time, event) ~ group,
-                    data = trial_data,
-                    iter = 300, warmup = 150, chains = 2)
-if (FALSE) shrinkage_plot(fit) # \dontrun{}
+# \donttest{
+trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+                    iter = 300, warmup = 150, chains = 2, verbose = FALSE)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  shrinkage_plot(fit)
+}
+
+# }
 ```

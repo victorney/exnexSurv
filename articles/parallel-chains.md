@@ -21,11 +21,10 @@ modes, and the combination rule for the posterior draws is unchanged.
 
 ``` r
 
-library(survival)
 library(exnexSurv)
 
 fit <- pooling_surv(
-  survival::Surv(time, event) ~ group + covariate_1,
+  Surv(time, event) ~ group + covariate_1,
   data = trial_data,
   iter = 3000, warmup = 1500,
   chains = 4, parallel_chains = FALSE, seed = 42
@@ -47,6 +46,13 @@ gives reproducibility in both modes via one seed per chain.
 `progressr` packages, which are installed automatically as dependencies
 of `exnexSurv`.
 
-The number of concurrent chains equals `chains`; there is no separate
-worker-count option. If you want fewer concurrent runs, use
-`parallel_chains = FALSE`.
+If no non-sequential
+[`future::plan()`](https://future.futureverse.org/reference/plan.html)
+is active,
+[`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md)
+opens a `multisession` plan with `min(chains, availableCores(omit = 1))`
+workers and restores the previous plan on exit. If you already
+configured a custom non-sequential plan (such as
+`future::plan(future::multisession, workers = 4)`),
+[`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md)
+leaves your plan in place.

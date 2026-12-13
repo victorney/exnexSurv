@@ -1,6 +1,6 @@
-# Plot parameter traces from an pooling_surv fit
+# Plot parameter traces from a pooling_surv fit
 
-Generates one bayesplot traceplot per parameter.
+Generates one `bayesplot` traceplot per parameter.
 
 ## Usage
 
@@ -13,7 +13,7 @@ plot(x, parameters = NULL, ask = interactive(), ...)
 
 - x:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - parameters:
 
@@ -21,7 +21,8 @@ plot(x, parameters = NULL, ask = interactive(), ...)
 
 - ask:
 
-  Should R pause between plots? Defaults to \`interactive()\`.
+  Should R pause between plots? Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html).
 
 - ...:
 
@@ -29,4 +30,4 @@ plot(x, parameters = NULL, ask = interactive(), ...)
 
 ## Value
 
-Invisibly returns \`x\`.
+Invisibly returns `x`.

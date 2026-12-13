@@ -1,10 +1,8 @@
 # Posterior rank probabilities for each group
 
-For every posterior draw, the groups are ranked by a chosen survival
-summary (median survival, survival at a fixed time, or RMST) and the
-frequency of each rank is returned. Useful as a decision aid: the row of
-the output for rank 1 gives the posterior probability that each group is
-the best.
+Ranks the groups at every posterior draw by median survival, survival at
+`times`, or RMST up to `tmax`, and returns the frequency of each rank.
+Ties are broken at random.
 
 ## Usage
 
@@ -23,25 +21,24 @@ rank_probabilities(
 
 - fit:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - newdata:
 
-  Optional data frame with one row per group used to fix covariates. If
-  \`NULL\`, covariates are set to zero.
+  Optional data frame with one row per group giving covariates for
+  evaluation. If `NULL`, covariates are zero.
 
 - function_of:
 
-  Character; one of \`"median"\`, \`"survival"\` (alias \`"S_t"\`), or
-  \`"rmst"\`.
+  One of `"median"`, `"survival"` (alias `"S_t"`), or `"rmst"`.
 
 - times:
 
-  Scalar time when \`function_of = "survival"\`.
+  Positive scalar time when `function_of = "survival"`.
 
 - tmax:
 
-  Positive horizon when \`function_of = "rmst"\`.
+  Positive horizon when `function_of = "rmst"`.
 
 - ...:
 
@@ -49,26 +46,24 @@ rank_probabilities(
 
 ## Value
 
-A data frame with columns \`group\`, \`rank\`, and \`prob\`. Rank 1 is
-the largest summary value (best group).
+A data frame with columns `group`, `rank`, and `prob`. Rank 1 is the
+largest summary value.
 
 ## Examples
 
 ``` r
-set.seed(2719)
-trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-fit <- pooling_surv(survival::Surv(time, event) ~ group,
-                    data = trial_data,
-                    iter = 300, warmup = 150, chains = 2)
+trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+                    iter = 300, warmup = 150, chains = 2, verbose = FALSE)
 rank_probabilities(fit)
-#>   group rank        prob
-#> 1     1    1 0.010000000
-#> 2     2    1 0.053333333
-#> 3     3    1 0.936666667
-#> 4     1    2 0.233333333
-#> 5     2    2 0.706666667
-#> 6     3    2 0.060000000
-#> 7     1    3 0.756666667
-#> 8     2    3 0.240000000
-#> 9     3    3 0.003333333
+#>   group rank      prob
+#> 1     1    1 0.2333333
+#> 2     2    1 0.1066667
+#> 3     3    1 0.6600000
+#> 4     1    2 0.4500000
+#> 5     2    2 0.3300000
+#> 6     3    2 0.2200000
+#> 7     1    3 0.3166667
+#> 8     2    3 0.5633333
+#> 9     3    3 0.1200000
 ```

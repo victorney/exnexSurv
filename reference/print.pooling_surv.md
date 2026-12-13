@@ -1,4 +1,4 @@
-# Print an pooling_surv fit
+# Print a pooling_surv fit
 
 Prints a compact summary and optionally traceplots of posterior draws.
 
@@ -6,18 +6,18 @@ Prints a compact summary and optionally traceplots of posterior draws.
 
 ``` r
 # S3 method for class 'pooling_surv'
-print(x, show_trace = TRUE, parameters = NULL, max_parameters = Inf, ...)
+print(x, show_trace = FALSE, parameters = NULL, max_parameters = Inf, ...)
 ```
 
 ## Arguments
 
 - x:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - show_trace:
 
-  Should traceplots be shown? Default is \`TRUE\`.
+  Should traceplots be shown? Default is `FALSE`.
 
 - parameters:
 
@@ -33,4 +33,4 @@ print(x, show_trace = TRUE, parameters = NULL, max_parameters = Inf, ...)
 
 ## Value
 
-Invisibly returns \`x\`.
+Invisibly returns `x`.

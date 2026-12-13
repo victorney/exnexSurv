@@ -1,7 +1,7 @@
-# Plot survival curves from an pooling_surv fit
+# Plot survival curves from a pooling_surv fit
 
-Draws the posterior median and credible band of the survival function
-for each group. Requires \`ggplot2\`.
+Draws posterior median survival curves with credible bands. Requires
+`ggplot2`.
 
 ## Usage
 
@@ -14,8 +14,8 @@ plot(x, ...)
 
 - x:
 
-  An object of class \`survival_exnex\` returned by
-  \[survival_curves()\].
+  An object of class `survival_exnex` returned by
+  [`survival_curves()`](https://victorney.github.io/exnexSurv/reference/survival_curves.md).
 
 - ...:
 
@@ -23,4 +23,4 @@ plot(x, ...)
 
 ## Value
 
-Invisibly returns \`x\`.
+Invisibly returns `x`.

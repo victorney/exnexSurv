@@ -1,5 +1,107 @@
 # Changelog
 
+## exnexSurv 1.5.0
+
+### New features
+
+- [`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md)
+  now preserves the original basket labels in `fit$data$group_levels`
+  and the grouping column name in `fit$data$group_col`. Downstream
+  functions
+  ([`survival_curves()`](https://victorney.github.io/exnexSurv/reference/survival_curves.md),
+  [`median_survival()`](https://victorney.github.io/exnexSurv/reference/median_survival.md),
+  [`rmst()`](https://victorney.github.io/exnexSurv/reference/rmst.md),
+  [`probability_superiority()`](https://victorney.github.io/exnexSurv/reference/probability_superiority.md),
+  [`rank_probabilities()`](https://victorney.github.io/exnexSurv/reference/rank_probabilities.md),
+  [`shrinkage_plot()`](https://victorney.github.io/exnexSurv/reference/shrinkage_plot.md),
+  and
+  [`posterior_predictive_check()`](https://victorney.github.io/exnexSurv/reference/posterior_predictive_check.md))
+  use those labels directly instead of sorting group numbers as text,
+  which previously scrambled groups once `K >= 10`.
+- Added `keep_latent = FALSE` to
+  [`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md).
+  When `TRUE` under `pooling = "exnex"`, `fit$latent` stores post-warmup
+  draws of `z_1..z_K`, `mu`, and `tau2`. Use
+  `exchangeability_probabilities(fit)` to get posterior exchangeability
+  probabilities `Pr(Z_j = 1 | data)` per basket.
+- [`survival::Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) is
+  now imported and reexported so users can call `Surv(time, event)`
+  after [`library(exnexSurv)`](https://github.com/victorney/exnexSurv)
+  without loading `survival`.
+- [`summary.pooling_surv()`](https://victorney.github.io/exnexSurv/reference/summary.pooling_surv.md)
+  gains a `pars` filter and preserves fractional quantiles such as
+  `q2.5` and `q97.5`.
+
+### Bug fixes and breaking changes
+
+- Factor and character covariates now work in both formula and
+  data.frame interfaces, as well as `newdata` passed to
+  [`survival_curves()`](https://victorney.github.io/exnexSurv/reference/survival_curves.md),
+  [`median_survival()`](https://victorney.github.io/exnexSurv/reference/median_survival.md),
+  and
+  [`rmst()`](https://victorney.github.io/exnexSurv/reference/rmst.md)
+  via
+  [`hardhat::forge()`](https://hardhat.tidymodels.org/reference/forge.html).
+  Dot formulas (`~ .`), `factor(group)`, and one-basket fits (`K = 1`)
+  work as expected; one-sided formulas and non-right-censored `Surv`
+  objects raise clear errors.
+- [`survival_curves()`](https://victorney.github.io/exnexSurv/reference/survival_curves.md),
+  [`median_survival()`](https://victorney.github.io/exnexSurv/reference/median_survival.md),
+  and
+  [`rmst()`](https://victorney.github.io/exnexSurv/reference/rmst.md)
+  with `newdata = NULL` now return all `K` baskets instead of dropping
+  baskets `2..K` with a warning. When `newdata` is supplied for
+  multi-group fits, it must include the group column.
+- [`rmst()`](https://victorney.github.io/exnexSurv/reference/rmst.md)
+  now evaluates the exact closed-form log-normal integral rather than a
+  trapezoidal grid (`grid_points` is deprecated and ignored).
+- [`posterior_predictive_check()`](https://victorney.github.io/exnexSurv/reference/posterior_predictive_check.md)
+  now simulates `n_replicates` posterior predictive datasets with each
+  patient’s observed covariates and censoring, returns `lwr` and `upr`
+  bands, plots observed Kaplan-Meier steps with
+  [`geom_step()`](https://ggplot2.tidyverse.org/reference/geom_path.html),
+  and handles 100%-censored or empty baskets.
+- [`shrinkage_plot()`](https://victorney.github.io/exnexSurv/reference/shrinkage_plot.md)
+  handles baskets whose Kaplan-Meier median is not reached without
+  dropping posterior intervals.
+- [`rank_probabilities()`](https://victorney.github.io/exnexSurv/reference/rank_probabilities.md)
+  handles `K = 1` cleanly and breaks ties at random (warning when
+  `pooling = "complete"`).
+- [`compute_waic()`](https://victorney.github.io/exnexSurv/reference/compute_waic.md)
+  fixes pointwise `waic` values, uses sample variance (`S - 1`) for
+  `p_waic`, fixes `se_elpd_waic`, and adds `se_waic`.
+  [`compare_waic()`](https://victorney.github.io/exnexSurv/reference/compare_waic.md)
+  checks that all models share the same data and adds `elpd_diff` and
+  `se_diff`.
+- [`simulate_data()`](https://victorney.github.io/exnexSurv/reference/simulate_data.md)
+  now calibrates the uniform censoring bound via
+  [`uniroot()`](https://rdrr.io/r/stats/uniroot.html) so realized
+  censoring tracks `censoring_rate`, honors `censor_upper` on its own,
+  accepts a length-`K` vector for `theta`, and leaves `.Random.seed`
+  untouched.
+- `priors$p_mix` now allows boundary values `0` and `1`. Unknown prior
+  names in
+  [`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md)
+  now raise an error with typo suggestions instead of being silently
+  ignored, and unknown arguments in `...` are rejected.
+- [`print.pooling_surv()`](https://victorney.github.io/exnexSurv/reference/print.pooling_surv.md)
+  defaults to `show_trace = FALSE`, avoiding unwanted `Rplots.pdf` files
+  during inspection.
+- Sequential
+  [`pooling_surv()`](https://victorney.github.io/exnexSurv/reference/pooling_surv.md)
+  and
+  [`simulate_data()`](https://victorney.github.io/exnexSurv/reference/simulate_data.md)
+  calls restore `.Random.seed`, and
+  [`plot.pooling_surv()`](https://victorney.github.io/exnexSurv/reference/plot.pooling_surv.md)
+  restores the `bayesplot` color scheme.
+- Parallel execution respects an already-active non-sequential
+  [`future::plan()`](https://future.futureverse.org/reference/plan.html)
+  and caps automatic `multisession` workers at
+  `availableCores(omit = 1)`.
+- Fitted objects saved with `exnexSurv` 1.4.0 should be refitted with
+  1.5.0 so `group_levels`, `group_col`, and the covariate blueprint are
+  present.
+
 ## exnexSurv 1.4.0
 
 *Released 2026-09-12*

@@ -1,11 +1,9 @@
 # Posterior predictive survival curves
 
-Posterior predictive check of the fitted log-normal AFT model: the
-posterior predictive mean survival curve per group (averaged over all
-posterior draws) is overlaid with the observed Kaplan-Meier curve and a
-band of replicated Kaplan-Meier curves. Systematic separation of the
-observed KM from the posterior mean band indicates model misfit for that
-group.
+Simulates replicated datasets from the posterior distribution (using
+each patient's observed covariates and censoring pattern), computes
+Kaplan-Meier curves per basket, and overlays the replicated credible
+band with the observed Kaplan-Meier curve.
 
 ## Usage
 
@@ -14,8 +12,10 @@ posterior_predictive_check(
   fit,
   times = NULL,
   n_replicates = 200,
-  newdata = NULL,
+  level = 0.95,
   plot = TRUE,
+  seed = NULL,
+  newdata = NULL,
   ...
 )
 ```
@@ -24,26 +24,33 @@ posterior_predictive_check(
 
 - fit:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - times:
 
-  Optional vector of evaluation times; defaults to a grid of 100 points
-  between 0 and the largest observed time.
+  Evaluation times. Defaults to 100 points from 0 to
+  `1.05 * max(fit$data$time)`.
 
 - n_replicates:
 
-  Number of posterior draws used for the replicated Kaplan-Meier band.
-  Default 200.
+  Number of posterior draws to simulate. Default is 200.
 
-- newdata:
+- level:
 
-  Optional data frame with one row per group giving the covariates for
-  the predictive curves. If \`NULL\`, covariates are zero.
+  Credible-interval level for the replicated band. Default is 0.95.
 
 - plot:
 
-  Should a \`ggplot2\` figure be drawn? Default \`TRUE\`.
+  Should a `ggplot2` figure be drawn? Default is `TRUE`.
+
+- seed:
+
+  Optional integer seed for the predictive simulations.
+
+- newdata:
+
+  Deprecated; ignored because the check uses each patient's observed
+  covariates.
 
 - ...:
 
@@ -51,18 +58,20 @@ posterior_predictive_check(
 
 ## Value
 
-Invisibly returns a list with \`posterior\` (data frame: \`group\`,
-\`time\`, \`mean\`, \`lwr\`, \`upr\`) and \`observed\` (data frame:
-\`group\`, \`time\`, \`surv\`). Requires \`ggplot2\` when \`plot =
-TRUE\`.
+Invisibly returns a list with `posterior` (data frame: `group`, `time`,
+`mean`, `lwr`, `upr`) and `observed` (data frame: `group`, `time`,
+`surv`).
 
 ## Examples
 
 ``` r
-set.seed(2719)
-trial_data <- simulate_data(n = 90, K = 3, censoring_rate = 0.3)
-fit <- pooling_surv(survival::Surv(time, event) ~ group,
-                    data = trial_data,
-                    iter = 300, warmup = 150, chains = 2)
-if (FALSE) posterior_predictive_check(fit) # \dontrun{}
+# \donttest{
+trial_data <- simulate_data(n = 30, K = 3, censoring_rate = 0.3, seed = 2719)
+fit <- pooling_surv(Surv(time, event) ~ group, data = trial_data,
+                    iter = 300, warmup = 150, chains = 2, verbose = FALSE)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  posterior_predictive_check(fit)
+}
+
+# }
 ```

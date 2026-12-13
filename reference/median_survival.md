@@ -1,10 +1,8 @@
 # Posterior median survival time
 
-For the log-normal AFT model the median survival time for a linear
-predictor \\\eta\\ is \\t\_{med} = \exp(\eta)\\, since \\S(t)=0.5\\ when
-\\\log t = \eta\\. Posterior draws of \\\theta\\ and \\\beta\\ therefore
-induce a posterior distribution of \\t\_{med}\\ whose quantiles are
-reported.
+For the log-normal AFT model, median survival is \\t\_{\mathrm{med}} =
+\exp(\eta)\\. Summarizes posterior draws of \\\exp(\eta)\\ per row of
+`newdata` (or per basket at zero covariates when `newdata = NULL`).
 
 ## Usage
 
@@ -16,15 +14,15 @@ median_survival(fit, newdata = NULL, level = 0.95, ...)
 
 - fit:
 
-  A fitted \`pooling_surv\` object.
+  A fitted `pooling_surv` object.
 
 - newdata:
 
-  Optional data frame (one row gives one median).
+  Optional data frame with covariates and group column.
 
 - level:
 
-  Credible-interval level (default \`0.95\`).
+  Credible-interval level (default `0.95`).
 
 - ...:
 
@@ -32,5 +30,4 @@ median_survival(fit, newdata = NULL, level = 0.95, ...)
 
 ## Value
 
-A \`data.frame\` with columns \`group\`, \`median\`, \`lower\`,
-\`upper\`.
+A `data.frame` with columns `group`, `median`, `lower`, and `upper`.

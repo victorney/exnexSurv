@@ -1,7 +1,9 @@
 # Compare multiple pooling_surv fits by WAIC
 
-Computes \[compute_waic()\] for each supplied fit and reports them in a
-single \`data.frame\`, sorted by ascending WAIC.
+Computes
+[`compute_waic()`](https://victorney.github.io/exnexSurv/reference/compute_waic.md)
+for each fit, checks that all fits use the same data, and returns a
+comparison table sorted by ascending WAIC.
 
 ## Usage
 
@@ -13,21 +15,13 @@ compare_waic(..., digit = 2)
 
 - ...:
 
-  Two or more fitted \`pooling_surv\` objects.
+  Two or more fitted `pooling_surv` objects.
 
 - digit:
 
-  Number of decimal places for the reported statistics.
+  Number of decimal places for numeric columns. Default is 2.
 
 ## Value
 
-A \`data.frame\` with one row per model and columns \`model\`, \`waic\`,
-\`se_elpd_waic\`, \`lpd\`, \`p_waic\`, \`elpd_waic\`.
-
-## Details
-
-Fits are labelled with the variable names used in the call when supplied
-unnamed (e.g. \`fit_exnex\`, \`fit_complete\`), or by the names given to
-\`...\`; when even those are unavailable, the fitted \`pooling\` variant
-is used, with a final \`fit1\`/\`fit2\` fallback for duplicate or
-anonymous labels.
+A `data.frame` with columns `model`, `waic`, `se_waic`, `elpd_waic`,
+`elpd_diff`, `se_diff`, `p_waic`, and `lpd`.

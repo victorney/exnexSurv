@@ -16,7 +16,6 @@ including R-level parallel execution, so the examples below combine:
 ``` r
 
 library(exnexSurv)
-library(survival)
 library(ggplot2)
 library(bayesplot)
 
@@ -79,7 +78,7 @@ fit <- pooling_surv(
   seed = 6841
 )
 
-print(fit, show_trace = FALSE)
+print(fit)
 #> <pooling_surv model>
 #> Pooling: exnex 
 #> Draws: 4000 total post-warmup samples
@@ -90,8 +89,8 @@ print(fit, show_trace = FALSE)
 #>  parameter       mean         sd        q05        q50        q95      rhat
 #>    theta_1  1.2463566 0.06462694  1.1403574  1.2466079  1.3532442 1.0002037
 #>    theta_2  1.7120960 0.06780666  1.6006020  1.7114203  1.8234427 1.0005279
-#>    theta_3  2.1643972 0.07989574  2.0348217  2.1631064  2.2992832 0.9998898
-#>     beta_1 -0.3834375 0.04700082 -0.4604095 -0.3846512 -0.3059669 1.0000344
+#>    theta_3  2.1643972 0.07989574  2.0348217  2.1631064  2.2992832 0.9998902
+#>     beta_1 -0.3834375 0.04700082 -0.4604095 -0.3846512 -0.3059669 1.0000349
 #>     sigma2  0.2321148 0.03015053  0.1875849  0.2298443  0.2862142 1.0004339
 #>  ess_bulk ess_tail
 #>  3458.452 3692.770
@@ -108,6 +107,28 @@ each chain contributes the same number of post-warmup iterations, so
 chain-aware diagnostics can reconstruct the original chain layout from
 the total row count.
 
+## Built-in convergence diagnostics
+
+[`convergence_diagnostics()`](https://victorney.github.io/exnexSurv/reference/convergence_diagnostics.md)
+calls `posterior` to report split rank-normalized R-hat, bulk ESS, and
+tail ESS for every parameter (and `summary(fit)` includes these columns
+automatically):
+
+``` r
+
+convergence_diagnostics(fit)
+#>   parameter      rhat ess_bulk ess_tail
+#> 1   theta_1 1.0002037 3458.452 3692.770
+#> 2   theta_2 1.0005279 2552.374 3345.889
+#> 3   theta_3 0.9998902 1617.838 2137.126
+#> 4    beta_1 1.0000349 1692.638 3002.280
+#> 5    sigma2 1.0004339 1746.595 2707.902
+```
+
+As a rule of thumb, R-hat values below `1.01` and ESS values well above
+`100` indicate that the chains mixed cleanly and Monte Carlo error is
+small.
+
 ## Traceplots
 
 ``` r
@@ -115,7 +136,7 @@ the total row count.
 plot(fit, ask = FALSE)
 ```
 
-![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-4-1.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-4-2.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-4-3.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-4-4.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-4-5.png)
+![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-1.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-2.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-3.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-4.png)![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-5.png)
 
 A healthy traceplot usually shows noisy fluctuations around a roughly
 stable level rather than long drifts or very sticky behavior.
@@ -146,7 +167,7 @@ ggplot(running_mean_df, aes(iteration, running_mean)) +
   )
 ```
 
-![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-5-1.png)
+![](convergence-and-diagnostics_files/figure-html/unnamed-chunk-6-1.png)
 
 If the running means stabilize, that is usually a good sign that Monte
 Carlo error is shrinking.
